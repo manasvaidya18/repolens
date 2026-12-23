@@ -72,3 +72,20 @@ class AnalysisJob(models.Model):
             f"{self.repository.repository_name} "
             f"({self.status})"
         )
+
+class AnalysisResult(models.Model):
+
+    job = models.OneToOneField(
+        AnalysisJob,
+        on_delete=models.CASCADE,
+        related_name="result",
+    )
+
+    result = models.JSONField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    def __str__(self):
+        return f"Result for Analysis Job {self.job_id}"

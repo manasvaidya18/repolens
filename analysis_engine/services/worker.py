@@ -1,7 +1,10 @@
+
 from app.config import settings
 from app.database import AsyncSessionLocal
 
 from indexing.repository_scanner import RepositoryScanner
+from analysis.engine import AnalysisEngine
+
 from services.git_manager import GitManager
 from services.job_service import JobService
 
@@ -66,8 +69,6 @@ class Worker:
 
                 print(
                     f"Indexed {len(repository_index.files)} files"
-                    if hasattr(repository_index, "files")
-                    else "Repository indexed"
                 )
 
                 await JobService.mark_indexing_complete(
@@ -77,6 +78,24 @@ class Worker:
 
                 print(
                     f"Job {job.id} moved to ANALYZING"
+                )
+
+                analysis_engine = AnalysisEngine()
+
+                analysis_result = analysis_engine.analyze(
+                    repository_index
+                )
+
+                print("Analysis completed successfully")
+
+                await JobService.complete_job(
+                    session=session,
+                    job=job,
+                    result_data=analysis_result,
+                )
+
+                print(
+                    f"Job {job.id} marked as COMPLETED"
                 )
 
                 return True

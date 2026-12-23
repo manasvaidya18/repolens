@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from models import AnalysisJob
+from models import AnalysisJob, AnalysisResult
 
 
 class JobService:
@@ -68,6 +68,8 @@ class JobService:
         error_message: str,
     ) -> None:
 
+        await session.rollback()
+
         job.status = "FAILED"
         job.error_message = error_message
         job.completed_at = datetime.now(timezone.utc)
@@ -82,5 +84,28 @@ class JobService:
     ) -> None:
 
         job.status = "ANALYZING"
+
+        await session.commit()
+
+    @classmethod
+    async def complete_job(
+        cls,
+        session: AsyncSession,
+        job: AnalysisJob,
+        result_data: dict,
+    ) -> None:
+
+        now = datetime.now(timezone.utc)
+
+        analysis_result = AnalysisResult(
+            job_id=job.id,
+            result=result_data,
+            created_at=now,
+        )
+
+        session.add(analysis_result)
+
+        job.status = "COMPLETED"
+        job.completed_at = now
 
         await session.commit()

@@ -1,0 +1,172 @@
+[1mdiff --git a/analysis_engine/analyzers/base.py b/analysis_engine/analyzers/base.py[m
+[1mindex e69de29..5db0716 100644[m
+[1m--- a/analysis_engine/analyzers/base.py[m
+[1m+++ b/analysis_engine/analyzers/base.py[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m
+[32m+[m[32mfrom abc import ABC, abstractmethod[m
+[32m+[m[32mfrom typing import Any[m
+[32m+[m
+[32m+[m[32mfrom indexing.models import RepositoryIndex[m
+[32m+[m
+[32m+[m
+[32m+[m[32mclass BaseAnalyzer(ABC):[m
+[32m+[m
+[32m+[m[32m    @abstractmethod[m
+[32m+[m[32m    def analyze([m
+[32m+[m[32m        self,[m
+[32m+[m[32m        repository_index: RepositoryIndex,[m
+[32m+[m[32m    ) -> dict[str, Any]:[m
+[32m+[m[32m        pass[m
+[1mdiff --git a/analysis_engine/models/__init__.py b/analysis_engine/models/__init__.py[m
+[1mindex b18b591..1cb1768 100644[m
+[1m--- a/analysis_engine/models/__init__.py[m
+[1m+++ b/analysis_engine/models/__init__.py[m
+[36m@@ -1,7 +1,10 @@[m
+[32m+[m
+ from .analysis_job import AnalysisJob[m
+[32m+[m[32mfrom .analysis_result import AnalysisResult[m
+ from .repository import Repository[m
+ [m
+ __all__ = [[m
+     "AnalysisJob",[m
+[32m+[m[32m    "AnalysisResult",[m
+     "Repository",[m
+[31m-][m
+\ No newline at end of file[m
+[32m+[m[32m][m
+[1mdiff --git a/analysis_engine/services/job_service.py b/analysis_engine/services/job_service.py[m
+[1mindex 10f11cb..5b6319b 100644[m
+[1m--- a/analysis_engine/services/job_service.py[m
+[1m+++ b/analysis_engine/services/job_service.py[m
+[36m@@ -4,7 +4,7 @@[m [mfrom sqlalchemy import select[m
+ from sqlalchemy.ext.asyncio import AsyncSession[m
+ from sqlalchemy.orm import selectinload[m
+ [m
+[31m-from models import AnalysisJob[m
+[32m+[m[32mfrom models import AnalysisJob, AnalysisResult[m
+ [m
+ [m
+ class JobService:[m
+[36m@@ -68,6 +68,8 @@[m [mclass JobService:[m
+         error_message: str,[m
+     ) -> None:[m
+ [m
+[32m+[m[32m        await session.rollback()[m
+[32m+[m
+         job.status = "FAILED"[m
+         job.error_message = error_message[m
+         job.completed_at = datetime.now(timezone.utc)[m
+[36m@@ -83,4 +85,27 @@[m [mclass JobService:[m
+ [m
+         job.status = "ANALYZING"[m
+ [m
+[32m+[m[32m        await session.commit()[m
+[32m+[m
+[32m+[m[32m    @classmethod[m
+[32m+[m[32m    async def complete_job([m
+[32m+[m[32m        cls,[m
+[32m+[m[32m        session: AsyncSession,[m
+[32m+[m[32m        job: AnalysisJob,[m
+[32m+[m[32m        result_data: dict,[m
+[32m+[m[32m    ) -> None:[m
+[32m+[m
+[32m+[m[32m        now = datetime.now(timezone.utc)[m
+[32m+[m
+[32m+[m[32m        analysis_result = AnalysisResult([m
+[32m+[m[32m            job_id=job.id,[m
+[32m+[m[32m            result=result_data,[m
+[32m+[m[32m            created_at=now,[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m        session.add(analysis_result)[m
+[32m+[m
+[32m+[m[32m        job.status = "COMPLETED"[m
+[32m+[m[32m        job.completed_at = now[m
+[32m+[m
+         await session.commit()[m
+\ No newline at end of file[m
+[1mdiff --git a/analysis_engine/services/worker.py b/analysis_engine/services/worker.py[m
+[1mindex 1fb8934..ee6d7e2 100644[m
+[1m--- a/analysis_engine/services/worker.py[m
+[1m+++ b/analysis_engine/services/worker.py[m
+[36m@@ -1,7 +1,10 @@[m
+[32m+[m
+ from app.config import settings[m
+ from app.database import AsyncSessionLocal[m
+ [m
+ from indexing.repository_scanner import RepositoryScanner[m
+[32m+[m[32mfrom analysis.engine import AnalysisEngine[m
+[32m+[m
+ from services.git_manager import GitManager[m
+ from services.job_service import JobService[m
+ [m
+[36m@@ -66,8 +69,6 @@[m [mclass Worker:[m
+ [m
+                 print([m
+                     f"Indexed {len(repository_index.files)} files"[m
+[31m-                    if hasattr(repository_index, "files")[m
+[31m-                    else "Repository indexed"[m
+                 )[m
+ [m
+                 await JobService.mark_indexing_complete([m
+[36m@@ -79,6 +80,24 @@[m [mclass Worker:[m
+                     f"Job {job.id} moved to ANALYZING"[m
+                 )[m
+ [m
+[32m+[m[32m                analysis_engine = AnalysisEngine()[m
+[32m+[m
+[32m+[m[32m                analysis_result = analysis_engine.analyze([m
+[32m+[m[32m                    repository_index[m
+[32m+[m[32m                )[m
+[32m+[m
+[32m+[m[32m                print("Analysis completed successfully")[m
+[32m+[m
+[32m+[m[32m                await JobService.complete_job([m
+[32m+[m[32m                    session=session,[m
+[32m+[m[32m                    job=job,[m
+[32m+[m[32m                    result_data=analysis_result,[m
+[32m+[m[32m                )[m
+[32m+[m
+[32m+[m[32m                print([m
+[32m+[m[32m                    f"Job {job.id} marked as COMPLETED"[m
+[32m+[m[32m                )[m
+[32m+[m
+                 return True[m
+ [m
+             except Exception as error:[m
+[36m@@ -111,4 +130,4 @@[m [masync def main():[m
+ [m
+ [m
+ if __name__ == "__main__":[m
+[31m-    asyncio.run(main())[m
+\ No newline at end of file[m
+[32m+[m[32m    asyncio.run(main())[m
+[1mdiff --git a/backend/apps/analysis/models.py b/backend/apps/analysis/models.py[m
+[1mindex 4628f34..4ca105d 100644[m
+[1m--- a/backend/apps/analysis/models.py[m
+[1m+++ b/backend/apps/analysis/models.py[m
+[36m@@ -71,4 +71,21 @@[m [mclass AnalysisJob(models.Model):[m
+         return ([m
+             f"{self.repository.repository_name} "[m
+             f"({self.status})"[m
+[31m-        )[m
+\ No newline at end of file[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32mclass AnalysisResult(models.Model):[m
+[32m+[m
+[32m+[m[32m    job = models.OneToOneField([m
+[32m+[m[32m        AnalysisJob,[m
+[32m+[m[32m        on_delete=models.CASCADE,[m
+[32m+[m[32m        related_name="result",[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m[32m    result = models.JSONField()[m
+[32m+[m
+[32m+[m[32m    created_at = models.DateTimeField([m
+[32m+[m[32m        auto_now_add=True,[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m[32m    def __str__(self):[m
+[32m+[m[32m        return f"Result for Analysis Job {self.job_id}"[m
