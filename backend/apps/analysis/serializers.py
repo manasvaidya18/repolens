@@ -8,7 +8,12 @@ class StartAnalysisSerializer(serializers.Serializer):
 
 
 class AnalysisJobSerializer(serializers.ModelSerializer):
-
+    
+    result = serializers.JSONField(
+    source="result.result",
+    read_only=True,
+    allow_null=True,
+        )
     class Meta:
         model = AnalysisJob
         fields = (
@@ -18,4 +23,5 @@ class AnalysisJobSerializer(serializers.ModelSerializer):
             "commit_sha",
             "analysis_version",
             "created_at",
+            "result",
         )

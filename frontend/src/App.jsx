@@ -1,4 +1,10 @@
+
 import { useState, useEffect } from "react";
+import AnalysisDashboard from "./components/AnalysisDashboard";
+import {
+  startAnalysis,
+  getAnalysis,
+} from "./services/analysisService";
 
 import api from "./services/api";
 
@@ -15,19 +21,13 @@ function App() {
     localStorage.getItem("access_token")
   );
 
-  const [isLoginMode, setIsLoginMode] =
-    useState(true);
-
+  const [isLoginMode, setIsLoginMode] = useState(true);
   const [url, setUrl] = useState("");
-
-  const [repositoryId, setRepositoryId] =
-    useState(null);
-
-  const [jobId, setJobId] =
-    useState(null);
-
-  const [repositories, setRepositories] =
-    useState([]);
+  const [repositoryId, setRepositoryId] = useState(null);
+  const [jobId, setJobId] = useState(null);
+  const [analysisResult, setAnalysisResult] = useState(null);
+  const [repositories, setRepositories] = useState([]);
+  const [analysisMetadata, setAnalysisMetadata] = useState(null);
 
   const [status, setStatus] = useState(
     STATUS.NOT_STARTED
@@ -37,98 +37,80 @@ function App() {
     url.startsWith("https://github.com/");
 
   function handleLogout() {
-    localStorage.removeItem(
-      "access_token"
-    );
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
 
     setToken(null);
     setRepositoryId(null);
     setJobId(null);
+    setAnalysisResult(null);
+    setAnalysisMetadata(null);
     setRepositories([]);
     setStatus(STATUS.NOT_STARTED);
     setUrl("");
   }
 
+  // Listen for automatic logout when refresh token expires.
+  useEffect(() => {
+    function handleAuthLogout() {
+      handleLogout();
+    }
+
+    window.addEventListener("auth:logout", handleAuthLogout);
+
+    return () => {
+      window.removeEventListener("auth:logout", handleAuthLogout);
+    };
+  }, []);
+
   async function loadRepositories() {
     try {
-      const response =
-        await api.get(
-          "/repositories/"
-        );
-
-      setRepositories(
-        response.data
-      );
-
+      const response = await api.get("/repositories/");
+      setRepositories(response.data);
     } catch (error) {
       console.log(error);
     }
   }
 
- async function handleLogin(
-  email,
-  password
-) {
-  try {
-    const response =
-      await api.post(
-        "/token/",
-        {
-          email,
-          password,
-        }
-      );
-
-    const data =
-      response.data;
-
-    localStorage.setItem(
-      "access_token",
-      data.access
-    );
-
-    setToken(data.access);
-
-  } catch (error) {
-
-  console.log(
-    error.response?.data
-  );
-
-  const message =
-    error.response?.data?.detail ||
-    "Login failed";
-
-  alert(message);
-}
-}
-
-  async function handleRegister(
-    email,
-    username,
-    password
-  ) {
+  async function handleLogin(email, password) {
     try {
-      const response =
-        await api.post(
-          "/auth/register/",
-          {
-            email,
-            username,
-            password,
-          }
-        );
+      const response = await api.post("/token/", {
+        email,
+        password,
+      });
 
-      console.log(
-        response.data
-      );
+      const data = response.data;
+
+      localStorage.setItem("access_token", data.access);
+      localStorage.setItem("refresh_token", data.refresh);
+
+      setToken(data.access);
+    } catch (error) {
+      console.log(error.response?.data);
+
+      const message =
+        error.response?.data?.detail ||
+        "Login failed";
+
+      alert(message);
+    }
+  }
+
+  async function handleRegister(email, username, password) {
+    try {
+      const response = await api.post("/auth/register/", {
+        email,
+        username,
+        password,
+      });
+
+      console.log(response.data);
 
       alert(
-  "Account created successfully! Please check your email to verify your account."
-);
+        "Account created successfully! Please check your email to verify your account."
+      );
 
       setIsLoginMode(true);
-
     } catch (error) {
       console.log(error);
     }
@@ -136,25 +118,17 @@ function App() {
 
   async function handleImportRepository() {
     try {
-      const response =
-        await api.post(
-          "/repositories/import/",
-          {
-            github_url: url,
-          }
-        );
+      const response = await api.post("/repositories/import/", {
+        github_url: url,
+      });
 
-      const data =
-        response.data;
+      const data = response.data;
 
       console.log(data);
 
-      setRepositoryId(
-        data.repository.id
-      );
+      setRepositoryId(data.repository.id);
 
       await loadRepositories();
-
     } catch (error) {
       console.log(error);
     }
@@ -162,30 +136,16 @@ function App() {
 
   async function handleStartAnalysis() {
     try {
-      const response =
-        await api.post(
-          "/analysis/start/",
-          {
-            repository_id:
-              repositoryId,
-          }
-        );
-
-      const data =
-        response.data;
+      const data = await startAnalysis(repositoryId);
 
       console.log(data);
 
-      setJobId(
-        data.analysis_job.id
-      );
-
-      setStatus(
-        data.analysis_job.status
-      );
-
+      setJobId(data.analysis_job.id);
+      setStatus(data.analysis_job.status);
+      setAnalysisResult(null);
+      setAnalysisMetadata(null);
     } catch (error) {
-      console.log(error);
+      console.log(error.response?.data);
     }
   }
 
@@ -200,87 +160,62 @@ function App() {
       return;
     }
 
-    const intervalId =
-      setInterval(
-        async () => {
-          try {
-            const response =
-              await api.get(
-                `/analysis/${jobId}/`
-              );
+    const intervalId = setInterval(async () => {
+      try {
+        const data = await getAnalysis(jobId);
 
-            const data =
-              response.data;
+        console.log("Status:", data.status);
 
-            console.log(
-              "Status:",
-              data.status
-            );
+        setStatus(data.status);
 
-            setStatus(
-              data.status
-            );
+        if (data.status === STATUS.COMPLETED) {
+          setAnalysisResult(data.result);
 
-            const terminalStates = [
-              STATUS.COMPLETED,
-              STATUS.FAILED,
-              STATUS.ANALYZING,
-            ];
+          setAnalysisMetadata({
+            branch: data.branch,
+            commitSha: data.commit_sha,
+            version: data.analysis_version,
+            createdAt: data.created_at,
+          });
+        }
 
-            if (
-              terminalStates.includes(
-                data.status
-              )
-            ) {
-              clearInterval(
-                intervalId
-              );
-            }
+        const terminalStates = [
+          STATUS.COMPLETED,
+          STATUS.FAILED,
+        ];
 
-          } catch (error) {
-            console.log(error);
-          }
-        },
-        3000
-      );
+        if (terminalStates.includes(data.status)) {
+          clearInterval(intervalId);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    }, 3000);
 
     return () => {
-      clearInterval(
-        intervalId
-      );
+      clearInterval(intervalId);
     };
-
   }, [jobId]);
 
   if (!token) {
     return isLoginMode ? (
       <LoginForm
         onLogin={handleLogin}
-        switchToRegister={() =>
-          setIsLoginMode(false)
-        }
+        switchToRegister={() => setIsLoginMode(false)}
       />
     ) : (
       <RegisterForm
-        onRegister={
-          handleRegister
-        }
-        switchToLogin={() =>
-          setIsLoginMode(true)
-        }
+        onRegister={handleRegister}
+        switchToLogin={() => setIsLoginMode(true)}
       />
     );
   }
 
   return (
     <div className="app">
-      <h1 className="title">
-        RepoLens
-      </h1>
+      <h1 className="title">RepoLens</h1>
 
-      <button
-        onClick={handleLogout}
-      >
+      <button onClick={handleLogout}>
         Logout
       </button>
 
@@ -291,34 +226,24 @@ function App() {
 
       {url && !isUrlValid && (
         <p className="error-message">
-          Please enter a valid
-          GitHub repository URL.
+          Please enter a valid GitHub repository URL.
         </p>
       )}
 
       <ImportRepositoryButton
-        onImport={
-          handleImportRepository
-        }
+        onImport={handleImportRepository}
         disabled={!isUrlValid}
       />
 
       {repositoryId && (
         <>
-          <p>
-            Repository Imported ✓
-          </p>
+          <p>Repository Imported ✓</p>
 
           <p>
-            Repository ID:{" "}
-            {repositoryId}
+            Repository ID: {repositoryId}
           </p>
 
-          <button
-            onClick={
-              handleStartAnalysis
-            }
-          >
+          <button onClick={handleStartAnalysis}>
             Start Analysis
           </button>
         </>
@@ -326,31 +251,28 @@ function App() {
 
       {jobId && (
         <p>
-          Analysis Job ID:{" "}
-          {jobId}
+          Analysis Job ID: {jobId}
         </p>
       )}
 
-      <h2>
-        My Repositories
-      </h2>
+      <h2>My Repositories</h2>
 
-      {repositories.map(
-        (repo) => (
-          <div key={repo.id}>
-            <p>
-              {repo.github_owner}/
-              {
-                repo.repository_name
-              }
-            </p>
-          </div>
-        )
+      {repositories.map((repo) => (
+        <div key={repo.id}>
+          <p>
+            {repo.github_owner}/{repo.repository_name}
+          </p>
+        </div>
+      ))}
+
+      <StatusCard status={status} />
+
+      {analysisResult && (
+        <AnalysisDashboard
+          result={analysisResult}
+          metadata={analysisMetadata}
+        />
       )}
-
-      <StatusCard
-        status={status}
-      />
     </div>
   );
 }

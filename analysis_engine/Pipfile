@@ -9,6 +9,7 @@ uvicorn = "*"
 pydantic-settings = "*"
 sqlalchemy = "*"
 asyncpg = "*"
+packaging = "*"
 
 [dev-packages]
 

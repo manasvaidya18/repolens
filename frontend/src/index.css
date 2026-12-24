@@ -3,15 +3,18 @@ body {
   font-family: Arial, sans-serif;
   background-color: #f4f6f8;
 }
+
 .app {
   max-width: 700px;
   margin: 50px auto;
   padding: 20px;
 }
+
 .title {
   text-align: center;
   margin-bottom: 40px;
 }
+
 .repo-input {
   width: 100%;
   padding: 12px;
@@ -48,6 +51,7 @@ body {
   background-color: #9ca3af;
   cursor: not-allowed;
 }
+
 .status-card {
   background-color: white;
   padding: 20px;
@@ -64,7 +68,7 @@ body {
 }
 
 .status-blue {
-  color: blue 
+  color: blue
 }
 
 .status-purple {
@@ -78,11 +82,13 @@ body {
 .status-green {
   color: green;
 }
+
 .error-message {
   color: red;
   margin-top: -10px;
   margin-bottom: 15px;
 }
+
 .auth-container {
   max-width: 400px;
   margin: 100px auto;
@@ -92,7 +98,7 @@ body {
 
   border-radius: 12px;
 
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .auth-container h2 {
@@ -129,4 +135,328 @@ body {
 .auth-container p {
   text-align: center;
   margin-top: 20px;
+}
+
+
+/* Analysis Dashboard */
+
+.analysis-dashboard {
+  margin-top: 30px;
+}
+
+.analysis-dashboard h2 {
+  margin-bottom: 20px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.summary-card h3 {
+  color: #64748b;
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.summary-card p {
+  font-size: 26px;
+  font-weight: bold;
+  color: #2563eb;
+  margin: 0;
+}
+
+.dashboard-section {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-section h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.code-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.code-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.code-stats span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.code-stats strong {
+  font-size: 22px;
+}
+
+.extension-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+.extension-row:last-child {
+  border-bottom: none;
+}
+
+.extension-row span:last-child {
+  text-align: right;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .code-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .extension-row {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+
+.extension-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.extension-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.extension-info span {
+  color: #64748b;
+}
+
+.extension-bar {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.extension-fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 10px;
+}
+
+.extension-size {
+  text-align: right;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.code-distribution {
+  margin-top: 25px;
+}
+
+.code-distribution-bar {
+  display: flex;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e5e7eb;
+}
+
+.code-segment-code {
+  background: #2563eb;
+}
+
+.code-segment-comments {
+  background: #16a34a;
+}
+
+.code-segment-blank {
+  background: #cbd5e1;
+}
+
+.code-legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+
+.analysis-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.analysis-info-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.analysis-info-grid span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.analysis-info-grid strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .analysis-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Dependency Analysis */
+
+.dependency-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.dependency-type-card {
+  background: var(--card-background, #f5f5f5);
+  padding: 16px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dependency-type-card span {
+  text-transform: capitalize;
+  font-size: 14px;
+  color: var(--text-secondary, #666);
+}
+
+.dependency-type-card strong {
+  font-size: 24px;
+}
+
+.dependency-ecosystem {
+  margin-top: 25px;
+}
+
+.dependency-ecosystem h4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.dependency-ecosystem h4 span {
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--text-secondary, #666);
+}
+
+.dependency-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dependency-item {
+  padding: 14px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.dependency-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dependency-main span,
+.dependency-source {
+  font-size: 12px;
+  color: var(--text-secondary, #777);
+}
+
+.dependency-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.dependency-badge {
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-size: 11px;
+  text-transform: capitalize;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.dependency-badge.production {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.dependency-badge.development {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.dependency-badge.optional {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.dependency-badge.peer {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+@media (max-width: 600px) {
+  .dependency-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dependency-meta {
+    align-items: flex-start;
+  }
 }
