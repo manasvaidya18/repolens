@@ -10,9 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@xyflow/react": "^13.1.0",
     "axios": "^1.19.0",
+    "d3-force": "^3.0.1",
+    "lucide-react": "^1.96.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

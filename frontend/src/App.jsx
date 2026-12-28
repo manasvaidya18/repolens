@@ -1,11 +1,13 @@
 
 import { useState, useEffect } from "react";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+
 import AnalysisDashboard from "./components/AnalysisDashboard";
 import {
   startAnalysis,
   getAnalysis,
 } from "./services/analysisService";
-
+import DependencyGraphPage from "./pages/DependencyGraphPage";
 import api from "./services/api";
 
 import RepoInput from "./components/RepoInput";
@@ -21,6 +23,7 @@ function App() {
     localStorage.getItem("access_token")
   );
 
+  const navigate = useNavigate();
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [url, setUrl] = useState("");
   const [repositoryId, setRepositoryId] = useState(null);
@@ -219,60 +222,90 @@ function App() {
         Logout
       </button>
 
-      <RepoInput
-        url={url}
-        setUrl={setUrl}
-      />
+      <Routes>
+        <Route
+          path="/dashboard"
+          element={
+            <>
+              <RepoInput
+                url={url}
+                setUrl={setUrl}
+              />
 
-      {url && !isUrlValid && (
-        <p className="error-message">
-          Please enter a valid GitHub repository URL.
-        </p>
-      )}
+              {url && !isUrlValid && (
+                <p className="error-message">
+                  Please enter a valid GitHub repository URL.
+                </p>
+              )}
 
-      <ImportRepositoryButton
-        onImport={handleImportRepository}
-        disabled={!isUrlValid}
-      />
+              <ImportRepositoryButton
+                onImport={handleImportRepository}
+                disabled={!isUrlValid}
+              />
 
-      {repositoryId && (
-        <>
-          <p>Repository Imported ✓</p>
+              {repositoryId && (
+                <>
+                  <p>Repository Imported ✓</p>
 
-          <p>
-            Repository ID: {repositoryId}
-          </p>
+                  <p>
+                    Repository ID: {repositoryId}
+                  </p>
 
-          <button onClick={handleStartAnalysis}>
-            Start Analysis
-          </button>
-        </>
-      )}
+                  <button onClick={handleStartAnalysis}>
+                    Start Analysis
+                  </button>
+                </>
+              )}
 
-      {jobId && (
-        <p>
-          Analysis Job ID: {jobId}
-        </p>
-      )}
+              {jobId && (
+                <p>
+                  Analysis Job ID: {jobId}
+                </p>
+              )}
 
-      <h2>My Repositories</h2>
+              <h2>My Repositories</h2>
 
-      {repositories.map((repo) => (
-        <div key={repo.id}>
-          <p>
-            {repo.github_owner}/{repo.repository_name}
-          </p>
-        </div>
-      ))}
+              {repositories.map((repo) => (
+                <div key={repo.id}>
+                  <p>
+                    {repo.github_owner}/{repo.repository_name}
+                  </p>
+                </div>
+              ))}
 
-      <StatusCard status={status} />
+              <StatusCard status={status} />
 
-      {analysisResult && (
-        <AnalysisDashboard
-          result={analysisResult}
-          metadata={analysisMetadata}
+              {analysisResult && (
+                <>
+                  <AnalysisDashboard
+                    result={analysisResult}
+                    metadata={analysisMetadata}
+                    repositoryId={repositoryId}
+                  />
+
+
+                </>
+              )}
+            </>
+          }
         />
-      )}
+
+        <Route
+          path="/repositories/:repositoryId/graph"
+          element={
+            analysisResult ? (
+              <DependencyGraphPage result={analysisResult} />
+            ) : (
+              <Navigate to="/dashboard" replace />
+            )
+          }
+        />
+
+        <Route
+          path="*"
+          element={<Navigate to="/dashboard" replace />}
+        />
+      </Routes>
     </div>
   );
 }

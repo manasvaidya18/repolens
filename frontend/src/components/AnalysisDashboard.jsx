@@ -1,5 +1,9 @@
 
-function AnalysisDashboard({ result, metadata }) {
+import { useNavigate } from "react-router-dom";
+
+function AnalysisDashboard({ result, metadata, repositoryId }) {
+    const navigate = useNavigate();
+
     if (!result) {
         return null;
     }
@@ -10,6 +14,28 @@ function AnalysisDashboard({ result, metadata }) {
 
     const dependencyData = result.DependencyAnalyzer || {};
     const ecosystems = dependencyData.ecosystems || {};
+
+    // Code Dependency Graph data
+    const graphData = result.CodeDependencyAnalyzer || {};
+
+    const graphNodes = graphData.nodes || [];
+    const graphEdges = graphData.edges || [];
+    const unresolvedImports = graphData.unresolved_imports || [];
+
+    const pythonFiles = graphData.total_files ??
+        graphNodes.filter((node) => node.type === "file").length;
+
+    const internalConnections = graphEdges.filter(
+        (edge) => edge.type === "internal"
+    ).length;
+
+    const externalDependencies = graphNodes.filter(
+        (node) => node.type === "external"
+    ).length;
+
+    const externalConnections = graphEdges.filter(
+        (edge) => edge.type === "external"
+    ).length;
 
     const ecosystemEntries = Object.entries(ecosystems);
 
@@ -330,6 +356,52 @@ function AnalysisDashboard({ result, metadata }) {
                 {dependencyData.total_dependencies === 0 && (
                     <p>No dependencies found in this repository.</p>
                 )}
+
+            </div>
+
+            {/* Code Dependency Analysis */}
+
+            <div className="dashboard-section">
+                <h3>Code Dependency Analysis</h3>
+
+                <div className="summary-grid">
+
+                    <div className="summary-card">
+                        <h3>Python Files</h3>
+                        <p>{pythonFiles}</p>
+                    </div>
+
+                    <div className="summary-card">
+                        <h3>Internal Connections</h3>
+                        <p>{internalConnections}</p>
+                    </div>
+
+                    <div className="summary-card">
+                        <h3>External Packages</h3>
+                        <p>{externalDependencies}</p>
+                    </div>
+
+                    <div className="summary-card">
+                        <h3>External Connections</h3>
+                        <p>{externalConnections}</p>
+                    </div>
+
+                    <div className="summary-card">
+                        <h3>Unresolved Imports</h3>
+                        <p>{unresolvedImports.length}</p>
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    disabled={!repositoryId}
+                    onClick={() => navigate(
+                        `/repositories/${repositoryId}/graph`
+                    )}
+                >
+                    View Code Dependency Graph
+                </button>
 
             </div>
 
