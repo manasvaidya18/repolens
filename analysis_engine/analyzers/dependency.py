@@ -4,11 +4,12 @@ from analyzers.requirements_parser import parse_requirements
 from analyzers.pyproject_parser import parse_pyproject
 from analyzers.package_json_parser import parse_package_json
 from analyzers.pom_parser import parse_pom
-
+from analyzers.pipfile_parser import parse_pipfile
 
 DEPENDENCY_FILES = {
     "requirements.txt": ("Python", parse_requirements),
     "pyproject.toml": ("Python", parse_pyproject),
+    "pipfile": ("Python", parse_pipfile),
     "package.json": ("Node.js", parse_package_json),
     "pom.xml": ("Java", parse_pom),
 }
