@@ -12,7 +12,7 @@ import api from "./services/api";
 
 import RepoInput from "./components/RepoInput";
 import ImportRepositoryButton from "./components/ImportRepositoryButton";
-import StatusCard from "./components/StatusCard";
+import StatusCard from "./components/statusCard";
 import LoginForm from "./components/LoginForm";
 import RegisterForm from "./components/RegisterForm";
 
