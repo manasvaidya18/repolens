@@ -112,11 +112,10 @@ class AnalysisService:
 
             process = subprocess.Popen(
                 [
-                    "pipenv",
-                    "run",
-                    "python",
-                    "-m",
-                    "services.worker",
+                    "bash",
+                    "-lc",
+                    "pipenv install --deploy && "
+                    "pipenv run python -m services.worker",
                 ],
                 cwd=analysis_engine_path,
             )
@@ -132,3 +131,4 @@ class AnalysisService:
                 f"Worker launch failed: {error}",
                 flush=True,
             )
+
