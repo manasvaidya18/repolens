@@ -1,3 +1,4 @@
+
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -6,6 +7,12 @@ from sqlalchemy.ext.asyncio import (
 
 from app.config import settings
 
+
+print(
+    "DATABASE DRIVER:",
+    settings.database_url.split("://")[0],
+    flush=True,
+)
 
 engine = create_async_engine(
     settings.database_url,
