@@ -1,8 +1,10 @@
+
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
+
 from .models import AnalysisJob
 from .exceptions import (
     ActiveAnalysisExists,
@@ -20,6 +22,8 @@ class StartAnalysisView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+
+        print("START ANALYSIS API HIT", flush=True)
 
         serializer = StartAnalysisSerializer(
             data=request.data,
@@ -68,7 +72,8 @@ class StartAnalysisView(APIView):
             },
             status=status.HTTP_202_ACCEPTED,
         )
-    
+
+
 class AnalysisDetailView(APIView):
 
     permission_classes = [IsAuthenticated]
@@ -85,4 +90,4 @@ class AnalysisDetailView(APIView):
             analysis_job
         )
 
-        return Response(serializer.data)   
+        return Response(serializer.data)
