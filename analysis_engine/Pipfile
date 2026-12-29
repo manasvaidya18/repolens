@@ -10,6 +10,7 @@ pydantic-settings = "*"
 sqlalchemy = "*"
 asyncpg = "*"
 packaging = "*"
+greenlet = "*"
 
 [dev-packages]
 
