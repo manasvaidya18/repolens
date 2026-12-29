@@ -99,7 +99,7 @@ class AnalysisService:
         )
 
         worker_python = (
-            analysis_engine_path
+            analysis_engine_path.parent
             / ".venv"
             / "bin"
             / "python"
