@@ -98,24 +98,45 @@ class AnalysisService:
             / "analysis_engine"
         )
 
+        worker_python = (
+            analysis_engine_path
+            / ".venv"
+            / "bin"
+            / "python"
+        )
+
         print(
             f"Worker directory: {analysis_engine_path}",
             flush=True,
         )
 
         print(
-            f"Directory exists: {analysis_engine_path.exists()}",
+            f"Worker Python: {worker_python}",
+            flush=True,
+        )
+
+        print(
+            f"Worker directory exists: {analysis_engine_path.exists()}",
+            flush=True,
+        )
+
+        print(
+            f"Worker Python exists: {worker_python.exists()}",
             flush=True,
         )
 
         try:
 
+            if not worker_python.exists():
+                raise FileNotFoundError(
+                    f"Analysis Engine Python not found: {worker_python}"
+                )
+
             process = subprocess.Popen(
                 [
-                    "bash",
-                    "-lc",
-                    "pipenv install --deploy && "
-                    "pipenv run python -m services.worker",
+                    str(worker_python),
+                    "-m",
+                    "services.worker",
                 ],
                 cwd=analysis_engine_path,
             )
