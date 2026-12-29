@@ -12,6 +12,7 @@ django = "<5.3,>=5.2"
 requests = "*"
 django-cors-headers = "*"
 sendgrid = "*"
+gunicorn = "*"
 
 [dev-packages]
 

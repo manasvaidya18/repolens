@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import AnalysisDashboard from "./components/AnalysisDashboard";
 import {
@@ -23,8 +23,8 @@ function App() {
     localStorage.getItem("access_token")
   );
 
-  const navigate = useNavigate();
   const [isLoginMode, setIsLoginMode] = useState(true);
+  const [registerError, setRegisterError] = useState("");
   const [url, setUrl] = useState("");
   const [repositoryId, setRepositoryId] = useState(null);
   const [jobId, setJobId] = useState(null);
@@ -53,7 +53,6 @@ function App() {
     setUrl("");
   }
 
-  // Listen for automatic logout when refresh token expires.
   useEffect(() => {
     function handleAuthLogout() {
       handleLogout();
@@ -100,6 +99,8 @@ function App() {
   }
 
   async function handleRegister(email, username, password) {
+    setRegisterError("");
+
     try {
       const response = await api.post("/auth/register/", {
         email,
@@ -115,7 +116,48 @@ function App() {
 
       setIsLoginMode(true);
     } catch (error) {
-      console.log(error);
+      const data = error.response?.data;
+
+      console.log("Registration error:", data);
+
+      if (data && typeof data === "object") {
+        const messages = Object.entries(data).flatMap(
+          ([field, errors]) => {
+            const errorMessages = Array.isArray(errors)
+              ? errors
+              : [errors];
+
+            return errorMessages.map((message) => {
+              const normalized = String(message).toLowerCase();
+
+              if (
+                field === "email" &&
+                normalized.includes("already exists")
+              ) {
+                return "This email is already registered. Please log in or use another email.";
+              }
+
+              if (
+                field === "username" &&
+                normalized.includes("already exists")
+              ) {
+                return "This username is already taken. Please choose another username.";
+              }
+
+              return `${field}: ${message}`;
+            });
+          }
+        );
+
+        setRegisterError(
+          messages.join(" ") ||
+          "Registration failed. Please try again."
+        );
+      } else {
+        setRegisterError(
+          "Registration failed. Please try again."
+        );
+      }
     }
   }
 
@@ -204,12 +246,19 @@ function App() {
     return isLoginMode ? (
       <LoginForm
         onLogin={handleLogin}
-        switchToRegister={() => setIsLoginMode(false)}
+        switchToRegister={() => {
+          setRegisterError("");
+          setIsLoginMode(false);
+        }}
       />
     ) : (
       <RegisterForm
         onRegister={handleRegister}
-        switchToLogin={() => setIsLoginMode(true)}
+        switchToLogin={() => {
+          setRegisterError("");
+          setIsLoginMode(true);
+        }}
+        error={registerError}
       />
     );
   }
@@ -276,15 +325,11 @@ function App() {
               <StatusCard status={status} />
 
               {analysisResult && (
-                <>
-                  <AnalysisDashboard
-                    result={analysisResult}
-                    metadata={analysisMetadata}
-                    repositoryId={repositoryId}
-                  />
-
-
-                </>
+                <AnalysisDashboard
+                  result={analysisResult}
+                  metadata={analysisMetadata}
+                  repositoryId={repositoryId}
+                />
               )}
             </>
           }

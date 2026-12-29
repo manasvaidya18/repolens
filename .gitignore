@@ -20,3 +20,6 @@ build/
 
 # Analysis engine cloned repositories
 analysis_engine/storage/repositories/
+
+# Django
+backend/staticfiles/

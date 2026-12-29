@@ -1,17 +1,14 @@
+
 import { useState } from "react";
 
 function RegisterForm({
   onRegister,
   switchToLogin,
+  error,
 }) {
-  const [email, setEmail] =
-    useState("");
-
-  const [username, setUsername] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -33,10 +30,8 @@ function RegisterForm({
           placeholder="Email"
           value={email}
           onChange={(e) =>
-        setEmail(
-        e.target.value.toLowerCase()
-         )
-            }
+            setEmail(e.target.value.toLowerCase())
+          }
         />
 
         <input
@@ -61,6 +56,22 @@ function RegisterForm({
           Create Account
         </button>
       </form>
+
+      {error && (
+        <p
+          role="alert"
+          style={{
+            color: "#dc2626",
+            backgroundColor: "#fee2e2",
+            padding: "10px",
+            borderRadius: "6px",
+            marginTop: "12px",
+            fontSize: "14px",
+          }}
+        >
+          {error}
+        </p>
+      )}
 
       <p>
         Already have an account?{" "}
