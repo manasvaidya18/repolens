@@ -1,4 +1,11 @@
+
+import logging
+import subprocess
+
+from pathlib import Path
+
 from django.conf import settings
+from django.db import transaction
 
 from apps.repositories.models import Repository
 
@@ -12,6 +19,7 @@ from .models import (
 )
 
 
+logger = logging.getLogger(__name__)
 
 
 class AnalysisService:
@@ -67,10 +75,43 @@ class AnalysisService:
     @classmethod
     def _create_analysis_job(cls, repository):
 
-        return AnalysisJob.objects.create(
+        analysis_job = AnalysisJob.objects.create(
             repository=repository,
             status=AnalysisStatus.PENDING,
             branch=repository.default_branch,
             commit_sha="",
             analysis_version=settings.ANALYSIS_ENGINE_VERSION,
         )
+
+        transaction.on_commit(
+            cls._trigger_worker
+        )
+
+        return analysis_job
+
+    @classmethod
+    def _trigger_worker(cls):
+
+        analysis_engine_path = (
+            Path(settings.BASE_DIR).parent
+            / "analysis_engine"
+        )
+
+        try:
+            subprocess.Popen(
+                [
+                    "pipenv",
+                    "run",
+                    "python",
+                    "-m",
+                    "services.worker",
+                ],
+                cwd=analysis_engine_path,
+            )
+
+            logger.info("Analysis worker started.")
+
+        except OSError:
+            logger.exception(
+                "Failed to start analysis worker."
+            )

@@ -15,7 +15,7 @@ import traceback
 class Worker:
 
     @classmethod
-    async def process_next_job(cls) -> bool:
+    async def process_next_job(cls) -> bool | None:
 
         async with AsyncSessionLocal() as session:
 
@@ -23,7 +23,7 @@ class Worker:
 
             if job is None:
                 print("No jobs found")
-                return False
+                return None
 
             try:
                 print(f"Claimed job: {job.id}")
@@ -122,11 +122,16 @@ async def main():
 
         processed = await Worker.process_next_job()
 
+        if processed is None:
+            print("No pending jobs. Worker exiting.")
+            break
+
         if processed:
             print("Processed a job")
         else:
-            print("Waiting for jobs...")
-            await asyncio.sleep(5)
+            print("Job failed. Checking for more jobs...")
+
+    print("Worker stopped.")
 
 
 if __name__ == "__main__":
