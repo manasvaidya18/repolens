@@ -88,6 +88,11 @@ class AnalysisService:
     @classmethod
     def _trigger_worker(cls):
 
+        print(
+            "TRIGGER WORKER CALLBACK EXECUTED",
+            flush=True,
+        )
+
         analysis_engine_path = (
             Path(settings.BASE_DIR).parent
             / "analysis_engine"
