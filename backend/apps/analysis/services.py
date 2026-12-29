@@ -1,5 +1,4 @@
 
-import logging
 import subprocess
 
 from pathlib import Path
@@ -17,9 +16,6 @@ from .models import (
     AnalysisJob,
     AnalysisStatus,
 )
-
-
-logger = logging.getLogger(__name__)
 
 
 class AnalysisService:
@@ -97,8 +93,19 @@ class AnalysisService:
             / "analysis_engine"
         )
 
+        print(
+            f"Worker directory: {analysis_engine_path}",
+            flush=True,
+        )
+
+        print(
+            f"Directory exists: {analysis_engine_path.exists()}",
+            flush=True,
+        )
+
         try:
-            subprocess.Popen(
+
+            process = subprocess.Popen(
                 [
                     "pipenv",
                     "run",
@@ -109,9 +116,14 @@ class AnalysisService:
                 cwd=analysis_engine_path,
             )
 
-            logger.info("Analysis worker started.")
+            print(
+                f"Worker process launched. PID: {process.pid}",
+                flush=True,
+            )
 
-        except OSError:
-            logger.exception(
-                "Failed to start analysis worker."
+        except Exception as error:
+
+            print(
+                f"Worker launch failed: {error}",
+                flush=True,
             )
